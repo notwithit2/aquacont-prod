@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Schedules{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+    <div>
+        <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">Schedules</h1>
+        <p style="color: var(--text-secondary);">Automate your aquarium equipment</p>
+    </div>
+    <button class="btn btn-primary" onclick="showCreateSchedule()">
+        <span>➕</span>
+        <span>New Schedule</span>
+    </button>
+</div>
+
+<!-- Schedules List -->
+<div class="grid grid-cols-2" id="schedules-list">
+    <p style="color: var(--text-secondary);">Loading schedules...</p>
+</div>
+
+<!-- Create Schedule Form (hidden by default) -->
+<div id="create-schedule-form" style="display: none; margin-top: 2rem;">
+    <div class="card">
+        <h2 class="card-title mb-4">Create New Schedule</h2>
+        
+        <form onsubmit="createSchedule(event)">
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Schedule Name</label>
+                <input 
+                    type="text" 
+                    id="schedule-name" 
+                    required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);"
+                    placeholder="e.g., Morning Feeding"
+                >
+            </div>
+            
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Equipment Type</label>
+                <select 
+                    id="schedule-equipment" 
+                    required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);"
+                >
+                    <option value="light">Light</option>
+                    <option value="heater">Heater</option>
+                    <option value="filter">Filter</option>
+                    <option value="pump">Pump</option>
+                    <option value="feeder">Feeder</option>
+                </select>
+            </div>
+            
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Action</label>
+                <select 
+                    id="schedule-action" 
+                    required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);"
+                >
+                    <option value="on">Turn On</option>
+                    <option value="off">Turn Off</option>
+                </select>
+            </div>
+            
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Cron Expression</label>
+                <input 
+                    type="text" 
+                    id="schedule-cron" 
+                    required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);"
+                    placeholder="e.g., 0 8 * * * (daily at 8 AM)"
+                >
+                <p style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem;">
+                    Format: minute hour day month weekday
+                </p>
+            </div>
+            
+            <div class="flex gap-2">
+                <button type="submit" class="btn btn-primary">Create Schedule</button>
+                <button type="button" class="btn btn-secondary" onclick="hideCreateSchedule()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+async function loadSchedules() {
+    try {
+        const response = await fetch('/api/v1/schedules');
+        const schedules = await response.json();
+        renderSchedules(schedules);
+    } catch (error) {
+        console.error('Error loading schedules:', error);
+    }
+}
+
+function renderSchedules(schedules) {
+    const list = document.getElementById('schedules-list');
+    
+    if (!schedules || schedules.length === 0) {
+        list.innerHTML = '<p style="color: var(--text-secondary);">No schedules found. Create your first schedule!</p>';
+        return;
+    }
+    
+    list.innerHTML = schedules.map(schedule => `
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">${schedule.name}</h3>
+                    <p class="card-subtitle">${schedule.equipment_type} - ${schedule.action}</p>
+                </div>
+                <div class="status-dot ${schedule.is_active ? 'online' : 'offline'}"></div>
+            </div>
+            
+            <div style="margin-top: 1rem;">
+                <div class="flex items-center gap-2 mb-2">
+                    <span style="font-size: 0.875rem;">⏰</span>
+                    <code style="font-size: 0.875rem; background: var(--bg-secondary); padding: 0.25rem 0.5rem; border-radius: 0.25rem;">
+                        ${schedule.cron_expression}
+                    </code>
+                </div>
+                <p style="font-size: 0.75rem; color: var(--text-tertiary);">
+                    Created: ${new Date(schedule.created_at).toLocaleDateString()}
+                </p>
+            </div>
+            
+            <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
+                <button 
+                    class="btn btn-sm ${schedule.is_active ? 'btn-secondary' : 'btn-success'}" 
+                    onclick="toggleSchedule(${schedule.id})"
+                >
+                    ${schedule.is_active ? '⏸️ Pause' : '▶️ Activate'}
+                </button>
+                <button 
+                    class="btn btn-sm btn-danger"
+                    onclick="deleteSchedule(${schedule.id})"
+                >
+                    🗑️ Delete
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function showCreateSchedule() {
+    document.getElementById('create-schedule-form').style.display = 'block';
+}
+
+function hideCreateSchedule() {
+    document.getElementById('create-schedule-form').style.display = 'none';
+    document.getElementById('schedule-name').value = '';
+    document.getElementById('schedule-cron').value = '';
+}
+
+async function createSchedule(event) {
+    event.preventDefault();
+    
+    const data = {
+        aquarium_id: 1,
+        name: document.getElementById('schedule-name').value,
+        equipment_type: document.getElementById('schedule-equipment').value,
+        action: document.getElementById('schedule-action').value,
+        cron_expression: document.getElementById('schedule-cron').value
+    };
+    
+    try {
+        const response = await fetch('/api/v1/schedules', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        
+        if (response.ok) {
+            app.showNotification('Schedule created successfully', 'success');
+            hideCreateSchedule();
+            loadSchedules();
+        }
+    } catch (error) {
+        app.showNotification('Error creating schedule', 'error');
+    }
+}
+
+async function toggleSchedule(id) {
+    try {
+        const response = await fetch(`/api/v1/schedules/${id}/toggle`, {
+            method: 'PUT'
+        });
+        
+        if (response.ok) {
+            app.showNotification('Schedule updated', 'success');
+            loadSchedules();
+        }
+    } catch (error) {
+        app.showNotification('Error updating schedule', 'error');
+    }
+}
+
+async function deleteSchedule(id) {
+    if (!confirm('Are you sure you want to delete this schedule?')) return;
+    
+    try {
+        const response = await fetch(`/api/v1/schedules/${id}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            app.showNotification('Schedule deleted', 'success');
+            loadSchedules();
+        }
+    } catch (error) {
+        app.showNotification('Error deleting schedule', 'error');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadSchedules);
+</script>
+{% endblock %}

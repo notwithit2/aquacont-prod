@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">Settings</h1>
+    <p style="color: var(--text-secondary);">Configure your AquaCont system</p>
+</div>
+
+<!-- Settings Tabs -->
+<div class="flex gap-2 mb-4" style="border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem;">
+    <button class="btn btn-sm btn-primary" id="tab-general" onclick="showTab('general')">General</button>
+    <button class="btn btn-sm btn-secondary" id="tab-hardware" onclick="showTab('hardware')">Hardware</button>
+    <button class="btn btn-sm btn-secondary" id="tab-alerts" onclick="showTab('alerts')">Alerts</button>
+    <button class="btn btn-sm btn-secondary" id="tab-system" onclick="showTab('system')">System</button>
+</div>
+
+<!-- General Settings -->
+<div id="settings-general" class="settings-tab">
+    <div class="card">
+        <h2 class="card-title mb-4">General Settings</h2>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Aquarium Name</label>
+            <input 
+                type="text" 
+                value="My Aquarium"
+                style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);"
+            >
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Volume (Liters)</label>
+            <input 
+                type="number" 
+                value="100"
+                style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);"
+            >
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Temperature Unit</label>
+            <select style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);">
+                <option value="celsius">Celsius (°C)</option>
+                <option value="fahrenheit">Fahrenheit (°F)</option>
+            </select>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" checked>
+                <span>Enable notifications</span>
+            </label>
+        </div>
+        
+        <button class="btn btn-primary">Save Changes</button>
+    </div>
+</div>
+
+<!-- Hardware Settings -->
+<div id="settings-hardware" class="settings-tab" style="display: none;">
+    <div class="card">
+        <h2 class="card-title mb-4">Hardware Configuration</h2>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Mock Hardware Mode</label>
+            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" checked>
+                <span>Enable mock hardware (for testing without physical devices)</span>
+            </label>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Sensor Read Interval (seconds)</label>
+            <input 
+                type="number" 
+                value="30"
+                min="10"
+                max="300"
+                style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);"
+            >
+        </div>
+        
+        <div class="alert alert-info">
+            <span>ℹ️</span>
+            <p>Hardware settings require application restart to take effect.</p>
+        </div>
+        
+        <button class="btn btn-primary mt-2">Save Hardware Settings</button>
+    </div>
+</div>
+
+<!-- Alert Settings -->
+<div id="settings-alerts" class="settings-tab" style="display: none;">
+    <div class="card">
+        <h2 class="card-title mb-4">Alert Configuration</h2>
+        
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+            Configure threshold values for automatic alerts
+        </p>
+        
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <h3 style="font-weight: 600; margin-bottom: 1rem;">Temperature (°C)</h3>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem;">Minimum</label>
+                    <input type="number" value="22" step="0.1" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem;">Maximum</label>
+                    <input type="number" value="28" step="0.1" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);">
+                </div>
+            </div>
+            
+            <div>
+                <h3 style="font-weight: 600; margin-bottom: 1rem;">pH Level</h3>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem;">Minimum</label>
+                    <input type="number" value="6.5" step="0.1" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);">
+                </div>
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem;">Maximum</label>
+                    <input type="number" value="8.0" step="0.1" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);">
+                </div>
+            </div>
+        </div>
+        
+        <button class="btn btn-primary mt-4">Save Alert Settings</button>
+    </div>
+</div>
+
+<!-- System Settings -->
+<div id="settings-system" class="settings-tab" style="display: none;">
+    <div class="card">
+        <h2 class="card-title mb-4">System Information</h2>
+        
+        <div style="margin-bottom: 1rem;">
+            <div class="flex items-center justify-between mb-2">
+                <span style="color: var(--text-secondary);">Version</span>
+                <span style="font-weight: 600;">0.1.0</span>
+            </div>
+            <div class="flex items-center justify-between mb-2">
+                <span style="color: var(--text-secondary);">Database</span>
+                <span style="font-weight: 600;">SQLite</span>
+            </div>
+            <div class="flex items-center justify-between mb-2">
+                <span style="color: var(--text-secondary);">Python Version</span>
+                <span style="font-weight: 600;">3.13.3</span>
+            </div>
+            <div class="flex items-center justify-between mb-2">
+                <span style="color: var(--text-secondary);">System Status</span>
+                <span style="color: var(--atlantis-green); font-weight: 600;">● Online</span>
+            </div>
+        </div>
+        
+        <hr style="border: none; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
+        
+        <h3 style="font-weight: 600; margin-bottom: 1rem;">Maintenance</h3>
+        
+        <div class="flex gap-2">
+            <button class="btn btn-secondary">Export Data</button>
+            <button class="btn btn-secondary">Clear Cache</button>
+            <button class="btn btn-danger">Reset Settings</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function showTab(tab) {
+    // Hide all tabs
+    document.querySelectorAll('.settings-tab').forEach(el => {
+        el.style.display = 'none';
+    });
+    
+    // Update button states
+    document.querySelectorAll('[id^="tab-"]').forEach(btn => {
+        btn.className = 'btn btn-sm btn-secondary';
+    });
+    
+    // Show selected tab
+    document.getElementById(`settings-${tab}`).style.display = 'block';
+    document.getElementById(`tab-${tab}`).className = 'btn btn-sm btn-primary';
+}
+</script>
+{% endblock %}

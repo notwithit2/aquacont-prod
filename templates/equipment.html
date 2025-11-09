@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Equipment Control{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+    <div>
+        <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">Equipment Control</h1>
+        <p style="color: var(--text-secondary);">Manage your aquarium equipment</p>
+    </div>
+    <button id="refresh-equipment" class="btn btn-primary">
+        <span>🔄</span>
+        <span>Refresh</span>
+    </button>
+</div>
+
+<!-- Equipment Grid -->
+<div class="grid grid-cols-3" id="equipment-grid">
+    <p style="color: var(--text-secondary);">Loading equipment...</p>
+</div>
+
+<!-- Add Equipment Modal (placeholder) -->
+<div style="margin-top: 2rem;">
+    <button class="btn btn-secondary" onclick="alert('Add equipment feature coming soon!')">
+        <span>➕</span>
+        <span>Add Equipment</span>
+    </button>
+</div>
+
+<script>
+// Equipment-specific JavaScript
+async function loadEquipmentDetails() {
+    try {
+        const response = await fetch('/api/v1/equipment');
+        const equipment = await response.json();
+        renderEquipmentGrid(equipment);
+    } catch (error) {
+        console.error('Error loading equipment:', error);
+    }
+}
+
+function renderEquipmentGrid(equipment) {
+    const grid = document.getElementById('equipment-grid');
+    
+    if (!equipment || equipment.length === 0) {
+        grid.innerHTML = '<p style="color: var(--text-secondary);">No equipment found</p>';
+        return;
+    }
+    
+    grid.innerHTML = equipment.map(item => `
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">${item.name}</h3>
+                    <p class="card-subtitle">${item.type}</p>
+                </div>
+                <div class="status-dot ${item.is_active ? 'online' : 'offline'}"></div>
+            </div>
+            
+            <div style="margin-top: 1rem;">
+                <div class="flex items-center justify-between mb-2">
+                    <span style="color: var(--text-secondary); font-size: 0.875rem;">Status</span>
+                    <span style="font-weight: 600; color: ${item.is_active ? 'var(--atlantis-green)' : 'var(--text-tertiary)'};">
+                        ${item.is_active ? 'Active' : 'Inactive'}
+                    </span>
+                </div>
+                
+                ${item.gpio_pin ? `
+                <div class="flex items-center justify-between mb-2">
+                    <span style="color: var(--text-secondary); font-size: 0.875rem;">GPIO Pin</span>
+                    <span style="font-weight: 600;">${item.gpio_pin}</span>
+                </div>
+                ` : ''}
+                
+                ${item.power_watts ? `
+                <div class="flex items-center justify-between mb-2">
+                    <span style="color: var(--text-secondary); font-size: 0.875rem;">Power</span>
+                    <span style="font-weight: 600;">${item.power_watts}W</span>
+                </div>
+                ` : ''}
+            </div>
+            
+            <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
+                <button 
+                    class="btn btn-sm ${item.is_active ? 'btn-danger' : 'btn-success'}" 
+                    style="flex: 1;"
+                    onclick="toggleEquipment(${item.id}, ${!item.is_active})"
+                >
+                    ${item.is_active ? 'Turn Off' : 'Turn On'}
+                </button>
+                <button 
+                    class="btn btn-sm btn-secondary"
+                    onclick="viewEquipmentLogs(${item.id})"
+                >
+                    📊 Logs
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function toggleEquipment(id, state) {
+    try {
+        const response = await fetch(`/api/v1/equipment/${id}/control`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: state ? 'on' : 'off' })
+        });
+        
+        if (response.ok) {
+            app.showNotification(`Equipment ${state ? 'turned on' : 'turned off'}`, 'success');
+            loadEquipmentDetails();
+        }
+    } catch (error) {
+        app.showNotification('Error controlling equipment', 'error');
+    }
+}
+
+async function viewEquipmentLogs(id) {
+    try {
+        const response = await fetch(`/api/v1/equipment/${id}/logs?limit=10`);
+        const logs = await response.json();
+        
+        const logText = logs.map(log => 
+            `${new Date(log.timestamp).toLocaleString()}: ${log.action}${log.value ? ' (' + log.value + ')' : ''}`
+        ).join('\n');
+        
+        alert('Recent Equipment Logs:\n\n' + (logText || 'No logs found'));
+    } catch (error) {
+        app.showNotification('Error loading logs', 'error');
+    }
+}
+
+// Load equipment on page load
+document.addEventListener('DOMContentLoaded', () => {
+    loadEquipmentDetails();
+    
+    document.getElementById('refresh-equipment')?.addEventListener('click', loadEquipmentDetails);
+});
+</script>
+{% endblock %}

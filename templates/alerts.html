@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Alerts{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+    <div>
+        <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">Alerts & Notifications</h1>
+        <p style="color: var(--text-secondary);">Monitor system alerts and warnings</p>
+    </div>
+    <button class="btn btn-secondary" onclick="markAllRead()">
+        <span>✓</span>
+        <span>Mark All Read</span>
+    </button>
+</div>
+
+<!-- Filter Tabs -->
+<div class="flex gap-2 mb-4">
+    <button class="btn btn-sm btn-primary" id="filter-all" onclick="filterAlerts('all')">All</button>
+    <button class="btn btn-sm btn-secondary" id="filter-unread" onclick="filterAlerts('unread')">Unread</button>
+    <button class="btn btn-sm btn-secondary" id="filter-error" onclick="filterAlerts('error')">Errors</button>
+    <button class="btn btn-sm btn-secondary" id="filter-warning" onclick="filterAlerts('warning')">Warnings</button>
+</div>
+
+<!-- Alerts List -->
+<div id="alerts-container">
+    <p style="color: var(--text-secondary);">Loading alerts...</p>
+</div>
+
+<!-- Alert Thresholds -->
+<div class="card mt-4">
+    <h2 class="card-title mb-4">Alert Thresholds</h2>
+    <div class="grid grid-cols-2" id="thresholds-grid">
+        <p style="color: var(--text-secondary);">Loading thresholds...</p>
+    </div>
+</div>
+
+<script>
+let currentFilter = 'all';
+
+async function loadAlerts() {
+    try {
+        const url = currentFilter === 'unread' 
+            ? '/api/v1/alerts?unread_only=true'
+            : '/api/v1/alerts';
+        
+        const response = await fetch(url);
+        const alerts = await response.json();
+        
+        let filteredAlerts = alerts;
+        if (currentFilter === 'error') {
+            filteredAlerts = alerts.filter(a => a.type === 'error');
+        } else if (currentFilter === 'warning') {
+            filteredAlerts = alerts.filter(a => a.type === 'warning');
+        }
+        
+        renderAlerts(filteredAlerts);
+    } catch (error) {
+        console.error('Error loading alerts:', error);
+    }
+}
+
+function renderAlerts(alerts) {
+    const container = document.getElementById('alerts-container');
+    
+    if (!alerts || alerts.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-secondary);">No alerts found</p>';
+        return;
+    }
+    
+    container.innerHTML = alerts.map(alert => `
+        <div class="alert alert-${alert.type}" style="opacity: ${alert.is_read ? '0.6' : '1'};">
+            <div style="flex: 1;">
+                <div class="flex items-center gap-2 mb-1">
+                    <span style="font-weight: 600;">${alert.type.toUpperCase()}</span>
+                    ${!alert.is_read ? '<span class="status-dot online"></span>' : ''}
+                </div>
+                <p>${alert.message}</p>
+                <p style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.5rem;">
+                    ${new Date(alert.created_at).toLocaleString()}
+                </p>
+            </div>
+            ${!alert.is_read ? `
+                <button 
+                    class="btn btn-sm btn-secondary"
+                    onclick="markRead(${alert.id})"
+                >
+                    ✓ Mark Read
+                </button>
+            ` : ''}
+        </div>
+    `).join('');
+}
+
+async function markRead(id) {
+    try {
+        const response = await fetch(`/api/v1/alerts/${id}/read`, {
+            method: 'PUT'
+        });
+        
+        if (response.ok) {
+            loadAlerts();
+        }
+    } catch (error) {
+        app.showNotification('Error marking alert as read', 'error');
+    }
+}
+
+async function markAllRead() {
+    if (!confirm('Mark all alerts as read?')) return;
+    
+    try {
+        const response = await fetch('/api/v1/alerts/read-all', {
+            method: 'PUT'
+        });
+        
+        if (response.ok) {
+            app.showNotification('All alerts marked as read', 'success');
+            loadAlerts();
+        }
+    } catch (error) {
+        app.showNotification('Error marking alerts as read', 'error');
+    }
+}
+
+function filterAlerts(filter) {
+    currentFilter = filter;
+    
+    // Update button states
+    document.querySelectorAll('[id^="filter-"]').forEach(btn => {
+        btn.className = 'btn btn-sm btn-secondary';
+    });
+    document.getElementById(`filter-${filter}`).className = 'btn btn-sm btn-primary';
+    
+    loadAlerts();
+}
+
+async function loadThresholds() {
+    try {
+        const response = await fetch('/api/v1/alerts/thresholds');
+        const thresholds = await response.json();
+        renderThresholds(thresholds);
+    } catch (error) {
+        console.error('Error loading thresholds:', error);
+    }
+}
+
+function renderThresholds(thresholds) {
+    const grid = document.getElementById('thresholds-grid');
+    
+    grid.innerHTML = Object.entries(thresholds).map(([sensor, values]) => `
+        <div class="card">
+            <h3 style="font-weight: 600; margin-bottom: 0.5rem; text-transform: capitalize;">${sensor.replace('_', ' ')}</h3>
+            <div class="flex items-center justify-between mb-2">
+                <span style="color: var(--text-secondary); font-size: 0.875rem;">Min</span>
+                <span style="font-weight: 600;">${values.min}</span>
+            </div>
+            <div class="flex items-center justify-between">
+                <span style="color: var(--text-secondary); font-size: 0.875rem;">Max</span>
+                <span style="font-weight: 600;">${values.max}</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadAlerts();
+    loadThresholds();
+});
+</script>
+{% endblock %}
