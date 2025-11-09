@@ -55,7 +55,11 @@
         <div id="step-verify-email" style="display: none;">
             <div class="alert alert-info mb-4">
                 <span>📧</span>
-                <p>We've sent a verification code to <strong id="verify-email-display"></strong></p>
+                <div>
+                    <p>We've sent a 6-digit verification code to:</p>
+                    <p><strong id="verify-email-display"></strong></p>
+                    <p style="font-size: 0.875rem; margin-top: 0.5rem;">Check your email and enter the code below. The code expires in 15 minutes.</p>
+                </div>
             </div>
             
             <div style="margin-bottom: 1.5rem;">
@@ -142,33 +146,41 @@ async function submitRegistration(event) {
     const password = document.getElementById('reg-password').value;
     
     try {
-        const response = await fetch('/api/v1/auth/register', {
+        // Step 1: Create account
+        const registerResponse = await fetch('/api/v1/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username, email, password })
         });
         
-        if (response.ok) {
-            registrationData = { username, email };
-            
-            // Send verification code
-            await fetch('/api/v1/auth/send-verification', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email })
-            });
-            
-            // Move to email verification
+        if (!registerResponse.ok) {
+            const error = await registerResponse.json();
+            app.showNotification(error.detail || 'Registration failed', 'error');
+            return;
+        }
+        
+        registrationData = { username, email, password };
+        app.showNotification('Account created! Sending verification code...', 'success');
+        
+        // Step 2: Send verification code via email
+        const verifyResponse = await fetch('/api/v1/auth/send-verification', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+        });
+        
+        if (verifyResponse.ok) {
+            // Move to email verification step
             document.getElementById('step-account').style.display = 'none';
             document.getElementById('step-verify-email').style.display = 'block';
             document.getElementById('verify-email-display').textContent = email;
             
-            app.showNotification('Account created! Please verify your email.', 'success');
+            app.showNotification('Verification code sent! Check your email.', 'success');
         } else {
-            const error = await response.json();
-            app.showNotification(error.detail || 'Registration failed', 'error');
+            app.showNotification('Failed to send verification code', 'error');
         }
     } catch (error) {
+        console.error('Registration error:', error);
         app.showNotification('Error creating account', 'error');
     }
 }
@@ -185,32 +197,47 @@ async function verifyEmailCode() {
         const response = await fetch('/api/v1/auth/verify-email', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: registrationData.email, code })
+            body: JSON.stringify({ 
+                email: registrationData.email, 
+                code: code 
+            })
         });
         
         if (response.ok) {
-            app.showNotification('Email verified!', 'success');
+            app.showNotification('Email verified successfully!', 'success');
+            
+            // Mark email as verified in localStorage
+            localStorage.setItem('emailVerified', 'true');
+            localStorage.setItem('userEmail', registrationData.email);
             
             // Move to 2FA optional step
             document.getElementById('step-verify-email').style.display = 'none';
             document.getElementById('step-2fa-optional').style.display = 'block';
         } else {
-            app.showNotification('Invalid code', 'error');
+            const error = await response.json();
+            app.showNotification(error.detail || 'Invalid or expired code', 'error');
         }
     } catch (error) {
+        console.error('Verification error:', error);
         app.showNotification('Error verifying email', 'error');
     }
 }
 
 async function resendEmailCode() {
     try {
-        await fetch('/api/v1/auth/send-verification', {
+        const response = await fetch('/api/v1/auth/send-verification', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: registrationData.email })
         });
-        app.showNotification('New code sent!', 'success');
+        
+        if (response.ok) {
+            app.showNotification('New verification code sent! Check your email.', 'success');
+        } else {
+            app.showNotification('Failed to resend code', 'error');
+        }
     } catch (error) {
+        console.error('Resend error:', error);
         app.showNotification('Error resending code', 'error');
     }
 }
