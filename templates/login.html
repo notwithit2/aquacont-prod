@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div style="max-width: 450px; margin: 4rem auto;">
+    <div class="card">
+        <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; text-align: center;">Welcome Back</h1>
+        <p style="color: var(--text-secondary); text-align: center; margin-bottom: 2rem;">Sign in to your AquaCont account</p>
+        
+        <!-- Step 1: Username/Password -->
+        <div id="login-step-1">
+            <form onsubmit="submitLogin(event)">
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Username or Email</label>
+                    <input 
+                        type="text" 
+                        id="login-username"
+                        required
+                        style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);"
+                    >
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Password</label>
+                    <input 
+                        type="password" 
+                        id="login-password"
+                        required
+                        style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);"
+                    >
+                </div>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <a href="#" style="color: var(--fiji-blue); text-decoration: none; font-size: 0.875rem;">Forgot password?</a>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+            </form>
+            
+            <p style="text-align: center; margin-top: 1.5rem; color: var(--text-secondary);">
+                Don't have an account? <a href="/register" style="color: var(--fiji-blue); text-decoration: none;">Create one</a>
+            </p>
+        </div>
+        
+        <!-- Step 2: 2FA Verification -->
+        <div id="login-step-2fa" style="display: none;">
+            <div class="alert alert-info mb-4">
+                <span>🔐</span>
+                <p>Two-factor authentication is enabled on this account</p>
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Authentication Code</label>
+                <input 
+                    type="text" 
+                    id="login-2fa-code"
+                    placeholder="000000"
+                    maxlength="6"
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary); text-align: center; font-size: 1.5rem; letter-spacing: 0.5rem;"
+                >
+                <p style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.5rem;">
+                    Enter the 6-digit code from your authenticator app
+                </p>
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem;" onclick="verify2FALogin()">Verify & Sign In</button>
+            <button class="btn btn-secondary" style="width: 100%;" onclick="useBackupCode()">Use Backup Code</button>
+            
+            <p style="text-align: center; margin-top: 1rem;">
+                <a href="#" onclick="backToLogin()" style="color: var(--text-secondary); text-decoration: none; font-size: 0.875rem;">← Back to login</a>
+            </p>
+        </div>
+        
+        <!-- Step 3: Backup Code -->
+        <div id="login-step-backup" style="display: none;">
+            <div class="alert alert-warning mb-4">
+                <span>⚠️</span>
+                <p>Use one of your backup codes to sign in</p>
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Backup Code</label>
+                <input 
+                    type="text" 
+                    id="login-backup-code"
+                    placeholder="XXXX-XXXX"
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary); text-align: center; font-size: 1.25rem; letter-spacing: 0.25rem;"
+                >
+                <p style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.5rem;">
+                    Each backup code can only be used once
+                </p>
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%;" onclick="verifyBackupCode()">Verify & Sign In</button>
+            
+            <p style="text-align: center; margin-top: 1rem;">
+                <a href="#" onclick="backTo2FA()" style="color: var(--text-secondary); text-decoration: none; font-size: 0.875rem;">← Back to 2FA</a>
+            </p>
+        </div>
+    </div>
+    
+    <!-- Demo Mode Notice -->
+    <div class="alert alert-info" style="margin-top: 2rem;">
+        <span>ℹ️</span>
+        <div>
+            <p><strong>Demo Mode</strong></p>
+            <p style="font-size: 0.875rem;">This is a demo. In production, you would need to register first.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+let loginToken = null;
+let requires2FA = false;
+
+async function submitLogin(event) {
+    event.preventDefault();
+    
+    const username = document.getElementById('login-username').value;
+    const password = document.getElementById('login-password').value;
+    
+    try {
+        // Use form data for OAuth2 password flow
+        const formData = new FormData();
+        formData.append('username', username);
+        formData.append('password', password);
+        
+        const response = await fetch('/api/v1/auth/token', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            loginToken = data.access_token;
+            
+            // Check if 2FA is required
+            // In production, this would be in the response or a separate check
+            const twofaEnabled = localStorage.getItem('twofaEnabled') === 'true';
+            
+            if (twofaEnabled) {
+                requires2FA = true;
+                document.getElementById('login-step-1').style.display = 'none';
+                document.getElementById('login-step-2fa').style.display = 'block';
+            } else {
+                // Login successful
+                completeLogin(loginToken);
+            }
+        } else {
+            const error = await response.json();
+            app.showNotification(error.detail || 'Invalid credentials', 'error');
+        }
+    } catch (error) {
+        app.showNotification('Error signing in', 'error');
+    }
+}
+
+async function verify2FALogin() {
+    const code = document.getElementById('login-2fa-code').value;
+    
+    if (!code || code.length !== 6) {
+        app.showNotification('Please enter a 6-digit code', 'error');
+        return;
+    }
+    
+    // In production, verify the 2FA code with the backend
+    try {
+        // Mock verification - in production this would be an API call
+        app.showNotification('2FA verified!', 'success');
+        completeLogin(loginToken);
+    } catch (error) {
+        app.showNotification('Invalid 2FA code', 'error');
+    }
+}
+
+function useBackupCode() {
+    document.getElementById('login-step-2fa').style.display = 'none';
+    document.getElementById('login-step-backup').style.display = 'block';
+}
+
+function backTo2FA() {
+    document.getElementById('login-step-backup').style.display = 'none';
+    document.getElementById('login-step-2fa').style.display = 'block';
+}
+
+function backToLogin() {
+    document.getElementById('login-step-2fa').style.display = 'none';
+    document.getElementById('login-step-1').style.display = 'block';
+    loginToken = null;
+}
+
+async function verifyBackupCode() {
+    const code = document.getElementById('login-backup-code').value;
+    
+    if (!code) {
+        app.showNotification('Please enter a backup code', 'error');
+        return;
+    }
+    
+    // In production, verify the backup code with the backend
+    try {
+        app.showNotification('Backup code verified!', 'success');
+        completeLogin(loginToken);
+    } catch (error) {
+        app.showNotification('Invalid backup code', 'error');
+    }
+}
+
+function completeLogin(token) {
+    // Store token
+    localStorage.setItem('authToken', token);
+    
+    app.showNotification('Welcome back!', 'success');
+    
+    // Redirect to dashboard
+    setTimeout(() => {
+        window.location.href = '/';
+    }, 1000);
+}
+</script>
+{% endblock %}

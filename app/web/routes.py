@@ -46,4 +46,4 @@ async def register_page(request: Request):
 @router.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
     """Login page"""
-    return templates.TemplateResponse("register.html", {"request": request})  # TODO: Create login.html
+    return templates.TemplateResponse("login.html", {"request": request})

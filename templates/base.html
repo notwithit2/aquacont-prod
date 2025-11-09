@@ -43,6 +43,17 @@
                     <button id="theme-toggle" class="theme-toggle" title="Toggle theme">
                         <span id="theme-icon">🌙</span>
                     </button>
+                    
+                    <!-- Auth Links -->
+                    <div id="auth-links" style="display: flex; gap: 0.5rem; margin-left: 1rem;">
+                        <a href="/login" class="btn btn-sm btn-secondary">Login</a>
+                        <a href="/register" class="btn btn-sm btn-primary">Register</a>
+                    </div>
+                    
+                    <!-- User Menu (when logged in) -->
+                    <div id="user-menu" style="display: none; margin-left: 1rem;">
+                        <button class="btn btn-sm btn-secondary" onclick="logout()">Logout</button>
+                    </div>
                 </nav>
             </div>
         </div>
@@ -72,6 +83,7 @@
     </div>
 
     <!-- Scripts -->
+    <script src="{{ url_for('static', path='/js/auth.js') }}"></script>
     <script src="{{ url_for('static', path='/js/app.js') }}"></script>
     {% block extra_js %}{% endblock %}
 </body>

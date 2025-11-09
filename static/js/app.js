@@ -12,8 +12,21 @@ class AquaContApp {
     init() {
         this.applyTheme();
         this.setupEventListeners();
+        this.checkAuth();
         this.loadDashboard();
         this.startAutoRefresh();
+    }
+    
+    // Authentication Check
+    checkAuth() {
+        const token = localStorage.getItem('authToken');
+        const authLinks = document.getElementById('auth-links');
+        const userMenu = document.getElementById('user-menu');
+        
+        if (token && authLinks && userMenu) {
+            authLinks.style.display = 'none';
+            userMenu.style.display = 'flex';
+        }
     }
 
     // Theme Management
