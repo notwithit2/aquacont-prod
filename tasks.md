@@ -68,11 +68,11 @@
 - [x] Implement responsive design for mobile/tablet/desktop
 
 ### Control & Management UI
-- [ ] Create equipment control panel
-- [ ] Implement schedule management UI
-- [ ] Create settings page (general, hardware, alerts, system)
-- [ ] Add license management interface
-- [ ] Implement user preferences (theme, units, etc.)
+- [x] Create equipment control panel
+- [x] Implement schedule management UI
+- [x] Create settings page (general, hardware, alerts, system)
+- [x] Add alerts management interface
+- [x] Implement user preferences (theme, units, etc.)
 
 ### Frontend Integration
 - [x] Connect frontend to API endpoints
