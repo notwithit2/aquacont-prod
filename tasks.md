@@ -87,14 +87,28 @@
 
 ## Phase 4: Testing & Quality Assurance (Week 6) 🚧 IN PROGRESS
 
+### Enhanced Authentication System
+- [ ] Implement email verification with verification codes
+- [ ] Add email sending service (SMTP configuration)
+- [ ] Create verification code generation and validation
+- [ ] Implement two-factor authentication (2FA)
+- [ ] Add 2FA setup flow (QR code generation for authenticator apps)
+- [ ] Create 2FA verification endpoints
+- [ ] Add account recovery/password reset via email
+- [ ] Implement session management and token refresh
+- [ ] Add rate limiting for authentication endpoints
+- [ ] Create user account management UI
+
 ### Backend Testing
 - [x] Unit tests for GPIO control module (Phase 1)
 - [x] Unit tests for sensor data processing (Phase 1)
-- [x] API endpoint tests (all CRUD operations) (Phase 2 - 19 tests passing)
+- [x] API endpoint tests (all CRUD operations) (Phase 2 - 31 tests passing)
 - [x] Integration tests for hardware-API interaction (Phase 2)
+- [x] Schedule service tests (Phase 4)
+- [x] Web route tests (Phase 4)
 - [ ] Database migration tests
-- [ ] Additional service layer tests
-- [ ] Authentication flow tests
+- [ ] Email verification tests
+- [ ] 2FA authentication tests
 
 ### Frontend Testing
 - [ ] Component unit tests
