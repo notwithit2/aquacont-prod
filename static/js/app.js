@@ -35,10 +35,12 @@ class AquaContApp {
     setTemperatureUnit(unit) {
         this.temperatureUnit = unit;
         localStorage.setItem('temperatureUnit', unit);
+        
+        // Dispatch custom event for other components to listen to
+        window.dispatchEvent(new CustomEvent('temperatureUnitChanged', { detail: { unit } }));
+        
         // Trigger a refresh to update all temperature displays
-        if (window.location.pathname === '/' || window.location.pathname === '/equipment') {
-            this.loadDashboard();
-        }
+        this.loadSensorData();
     }
 
     getTemperatureUnit() {

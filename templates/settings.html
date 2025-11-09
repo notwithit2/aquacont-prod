@@ -194,16 +194,26 @@ function showTab(tab) {
 }
 
 function updateTemperatureUnit(unit) {
-    app.setTemperatureUnit(unit);
-    app.showNotification(`Temperature unit changed to ${unit === 'celsius' ? 'Celsius' : 'Fahrenheit'}`, 'success');
+    if (typeof app !== 'undefined') {
+        app.setTemperatureUnit(unit);
+        app.showNotification(`Temperature unit changed to ${unit === 'celsius' ? 'Celsius' : 'Fahrenheit'}`, 'success');
+    } else {
+        // Fallback if app not loaded yet
+        localStorage.setItem('temperatureUnit', unit);
+        alert(`Temperature unit changed to ${unit === 'celsius' ? 'Celsius' : 'Fahrenheit'}`);
+    }
 }
 
 // Load current temperature unit on page load
 document.addEventListener('DOMContentLoaded', () => {
-    const select = document.getElementById('temperature-unit-select');
-    if (select && app) {
-        select.value = app.getTemperatureUnit();
-    }
+    // Wait a bit for app to initialize
+    setTimeout(() => {
+        const select = document.getElementById('temperature-unit-select');
+        if (select) {
+            const currentUnit = localStorage.getItem('temperatureUnit') || 'celsius';
+            select.value = currentUnit;
+        }
+    }, 100);
 });
 </script>
 {% endblock %}
