@@ -11,6 +11,7 @@
 <!-- Settings Tabs -->
 <div class="flex gap-2 mb-4" style="border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem;">
     <button class="btn btn-sm btn-primary" id="tab-general" onclick="showTab('general')">General</button>
+    <button class="btn btn-sm btn-secondary" id="tab-security" onclick="showTab('security')">Security</button>
     <button class="btn btn-sm btn-secondary" id="tab-hardware" onclick="showTab('hardware')">Hardware</button>
     <button class="btn btn-sm btn-secondary" id="tab-alerts" onclick="showTab('alerts')">Alerts</button>
     <button class="btn btn-sm btn-secondary" id="tab-system" onclick="showTab('system')">System</button>
@@ -64,6 +65,114 @@
         <div class="alert alert-info mt-2">
             <span>ℹ️</span>
             <p>Temperature unit changes are saved automatically and apply immediately.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Security Settings -->
+<div id="settings-security" class="settings-tab" style="display: none;">
+    <div class="grid grid-cols-2 gap-4">
+        <!-- Email Verification -->
+        <div class="card">
+            <h2 class="card-title mb-4">📧 Email Verification</h2>
+            
+            <div id="email-verification-status">
+                <p style="color: var(--text-secondary);">Loading...</p>
+            </div>
+            
+            <div id="email-verification-form" style="display: none; margin-top: 1rem;">
+                <input 
+                    type="text" 
+                    id="verification-code-input"
+                    placeholder="Enter 6-digit code"
+                    maxlength="6"
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary); text-align: center; font-size: 1.5rem; letter-spacing: 0.5rem;"
+                >
+                <button class="btn btn-primary mt-2" style="width: 100%;" onclick="verifyEmail()">Verify Email</button>
+            </div>
+        </div>
+
+        <!-- Two-Factor Authentication -->
+        <div class="card">
+            <h2 class="card-title mb-4">🔐 Two-Factor Authentication</h2>
+            
+            <div id="twofa-status">
+                <p style="color: var(--text-secondary);">Loading...</p>
+            </div>
+            
+            <div id="twofa-disabled" style="display: none;">
+                <p style="margin-bottom: 1rem;">Add an extra layer of security to your account.</p>
+                <button class="btn btn-primary" onclick="enable2FA()">Enable 2FA</button>
+            </div>
+            
+            <div id="twofa-enabled" style="display: none;">
+                <div class="alert alert-success mb-2">
+                    <span>✓</span>
+                    <p>2FA is enabled and protecting your account</p>
+                </div>
+                <button class="btn btn-danger" onclick="disable2FA()">Disable 2FA</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 2FA Setup Modal -->
+    <div id="twofa-setup-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; padding: 2rem;">
+        <div class="card" style="max-width: 600px; margin: 2rem auto; max-height: 80vh; overflow-y: auto;">
+            <h2 class="card-title mb-4">Set Up Two-Factor Authentication</h2>
+            
+            <div id="twofa-step-1">
+                <h3 style="font-weight: 600; margin-bottom: 1rem;">Step 1: Scan QR Code</h3>
+                <p style="margin-bottom: 1rem;">Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)</p>
+                
+                <div style="text-align: center; margin: 2rem 0;">
+                    <img id="twofa-qr-code" src="" alt="QR Code" style="max-width: 300px; border: 1px solid var(--border-color); border-radius: 0.5rem;">
+                </div>
+                
+                <div class="alert alert-info">
+                    <span>ℹ️</span>
+                    <div>
+                        <p><strong>Manual Entry:</strong></p>
+                        <code id="twofa-secret" style="word-break: break-all;"></code>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary mt-2" onclick="showStep2()">Next: Verify</button>
+            </div>
+            
+            <div id="twofa-step-2" style="display: none;">
+                <h3 style="font-weight: 600; margin-bottom: 1rem;">Step 2: Verify Code</h3>
+                <p style="margin-bottom: 1rem;">Enter the 6-digit code from your authenticator app:</p>
+                
+                <input 
+                    type="text" 
+                    id="twofa-verify-input"
+                    placeholder="000000"
+                    maxlength="6"
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary); text-align: center; font-size: 1.5rem; letter-spacing: 0.5rem; margin-bottom: 1rem;"
+                >
+                
+                <button class="btn btn-primary" style="width: 100%;" onclick="verify2FA()">Verify & Enable</button>
+            </div>
+            
+            <div id="twofa-step-3" style="display: none;">
+                <h3 style="font-weight: 600; margin-bottom: 1rem;">✓ 2FA Enabled!</h3>
+                
+                <div class="alert alert-success mb-2">
+                    <span>✓</span>
+                    <p>Two-factor authentication is now active</p>
+                </div>
+                
+                <h4 style="font-weight: 600; margin: 1.5rem 0 1rem;">Backup Codes</h4>
+                <p style="margin-bottom: 1rem; color: var(--text-secondary);">Save these codes in a safe place. You can use them to access your account if you lose your authenticator device.</p>
+                
+                <div id="backup-codes" style="background: var(--bg-secondary); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                    <!-- Backup codes will be inserted here -->
+                </div>
+                
+                <button class="btn btn-primary" onclick="close2FAModal()">Done</button>
+            </div>
+            
+            <button class="btn btn-secondary mt-2" onclick="close2FAModal()">Cancel</button>
         </div>
     </div>
 </div>
@@ -213,7 +322,196 @@ document.addEventListener('DOMContentLoaded', () => {
             const currentUnit = localStorage.getItem('temperatureUnit') || 'celsius';
             select.value = currentUnit;
         }
+        
+        // Load security status if on security tab
+        loadSecurityStatus();
     }, 100);
 });
+
+// Security Functions
+let twofaSetupData = null;
+
+async function loadSecurityStatus() {
+    // This would normally require authentication
+    // For now, show the UI elements
+    const emailStatus = document.getElementById('email-verification-status');
+    const twofaStatus = document.getElementById('twofa-status');
+    
+    // Mock status - in production, fetch from API
+    emailStatus.innerHTML = `
+        <div class="alert alert-warning">
+            <span>⚠️</span>
+            <p>Email not verified</p>
+        </div>
+        <button class="btn btn-primary mt-2" onclick="sendVerificationCode()">Send Verification Code</button>
+    `;
+    
+    twofaStatus.style.display = 'none';
+    document.getElementById('twofa-disabled').style.display = 'block';
+}
+
+async function sendVerificationCode() {
+    try {
+        // In production, get email from current user
+        const email = prompt('Enter your email address:');
+        if (!email) return;
+        
+        const response = await fetch('/api/v1/auth/send-verification', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+        });
+        
+        if (response.ok) {
+            app.showNotification('Verification code sent to your email', 'success');
+            document.getElementById('email-verification-form').style.display = 'block';
+        } else {
+            app.showNotification('Failed to send verification code', 'error');
+        }
+    } catch (error) {
+        app.showNotification('Error sending verification code', 'error');
+    }
+}
+
+async function verifyEmail() {
+    const code = document.getElementById('verification-code-input').value;
+    const email = prompt('Enter your email address:'); // In production, get from session
+    
+    if (!code || code.length !== 6) {
+        app.showNotification('Please enter a 6-digit code', 'error');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/v1/auth/verify-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, code })
+        });
+        
+        if (response.ok) {
+            app.showNotification('Email verified successfully!', 'success');
+            document.getElementById('email-verification-status').innerHTML = `
+                <div class="alert alert-success">
+                    <span>✓</span>
+                    <p>Email verified</p>
+                </div>
+            `;
+            document.getElementById('email-verification-form').style.display = 'none';
+        } else {
+            app.showNotification('Invalid or expired code', 'error');
+        }
+    } catch (error) {
+        app.showNotification('Error verifying email', 'error');
+    }
+}
+
+async function enable2FA() {
+    try {
+        // In production, this requires authentication token
+        const response = await fetch('/api/v1/auth/2fa/enable', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                // 'Authorization': 'Bearer ' + token
+            }
+        });
+        
+        if (response.ok) {
+            twofaSetupData = await response.json();
+            
+            // Show QR code
+            document.getElementById('twofa-qr-code').src = twofaSetupData.qr_code;
+            document.getElementById('twofa-secret').textContent = twofaSetupData.secret;
+            
+            // Show modal
+            document.getElementById('twofa-setup-modal').style.display = 'block';
+            document.getElementById('twofa-step-1').style.display = 'block';
+            document.getElementById('twofa-step-2').style.display = 'none';
+            document.getElementById('twofa-step-3').style.display = 'none';
+        } else {
+            app.showNotification('Failed to enable 2FA', 'error');
+        }
+    } catch (error) {
+        app.showNotification('Error enabling 2FA', 'error');
+    }
+}
+
+function showStep2() {
+    document.getElementById('twofa-step-1').style.display = 'none';
+    document.getElementById('twofa-step-2').style.display = 'block';
+}
+
+async function verify2FA() {
+    const token = document.getElementById('twofa-verify-input').value;
+    
+    if (!token || token.length !== 6) {
+        app.showNotification('Please enter a 6-digit code', 'error');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/v1/auth/2fa/verify-and-enable', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                // 'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify({ token })
+        });
+        
+        if (response.ok) {
+            // Show backup codes
+            const backupCodesDiv = document.getElementById('backup-codes');
+            backupCodesDiv.innerHTML = twofaSetupData.backup_codes.map(code => 
+                `<div style="padding: 0.5rem; font-family: monospace;">${code}</div>`
+            ).join('');
+            
+            // Show success step
+            document.getElementById('twofa-step-2').style.display = 'none';
+            document.getElementById('twofa-step-3').style.display = 'block';
+            
+            app.showNotification('2FA enabled successfully!', 'success');
+        } else {
+            app.showNotification('Invalid code. Please try again.', 'error');
+        }
+    } catch (error) {
+        app.showNotification('Error verifying 2FA code', 'error');
+    }
+}
+
+function close2FAModal() {
+    document.getElementById('twofa-setup-modal').style.display = 'none';
+    
+    // Update UI to show 2FA is enabled
+    document.getElementById('twofa-disabled').style.display = 'none';
+    document.getElementById('twofa-enabled').style.display = 'block';
+}
+
+async function disable2FA() {
+    const token = prompt('Enter your current 2FA code to disable:');
+    if (!token) return;
+    
+    try {
+        const response = await fetch('/api/v1/auth/2fa/disable', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                // 'Authorization': 'Bearer ' + authToken
+            },
+            body: JSON.stringify({ token })
+        });
+        
+        if (response.ok) {
+            app.showNotification('2FA disabled', 'success');
+            document.getElementById('twofa-enabled').style.display = 'none';
+            document.getElementById('twofa-disabled').style.display = 'block';
+        } else {
+            app.showNotification('Invalid code', 'error');
+        }
+    } catch (error) {
+        app.showNotification('Error disabling 2FA', 'error');
+    }
+}
 </script>
 {% endblock %}
