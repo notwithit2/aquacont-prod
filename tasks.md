@@ -81,18 +81,20 @@
 - [x] Implement loading states and animations
 
 **Completed**: November 8, 2025  
-**Features**: Modern UI with dark/light theme, responsive design, real-time data updates
+**Features**: Modern UI with dark/light theme, responsive design, real-time data updates, global temperature unit setting with live conversion
 
 ---
 
-## Phase 4: Testing & Quality Assurance (Week 6)
+## Phase 4: Testing & Quality Assurance (Week 6) 🚧 IN PROGRESS
 
 ### Backend Testing
-- [ ] Unit tests for GPIO control module
-- [ ] Unit tests for sensor data processing
-- [ ] API endpoint tests (all CRUD operations)
-- [ ] Integration tests for hardware-API interaction
+- [x] Unit tests for GPIO control module (Phase 1)
+- [x] Unit tests for sensor data processing (Phase 1)
+- [x] API endpoint tests (all CRUD operations) (Phase 2 - 19 tests passing)
+- [x] Integration tests for hardware-API interaction (Phase 2)
 - [ ] Database migration tests
+- [ ] Additional service layer tests
+- [ ] Authentication flow tests
 
 ### Frontend Testing
 - [ ] Component unit tests
