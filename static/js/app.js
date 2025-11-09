@@ -137,10 +137,15 @@ class AquaContApp {
 
     updateSensorDisplay(id, value, unit, status) {
         const valueEl = document.getElementById(`${id}-value`);
+        const unitEl = document.getElementById(`${id}-unit`);
         const statusEl = document.getElementById(`${id}-status`);
         
         if (valueEl) {
             valueEl.textContent = value.toFixed(1);
+        }
+        
+        if (unitEl && unit) {
+            unitEl.textContent = unit;
         }
         
         if (statusEl) {
