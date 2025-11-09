@@ -1,10 +1,15 @@
 """Application configuration management"""
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Optional
 
 
 class Settings(BaseSettings):
     """Application settings with environment variable support"""
+    
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        case_sensitive=True
+    )
     
     # Application
     APP_NAME: str = "AquaCont"
@@ -25,10 +30,6 @@ class Settings(BaseSettings):
     
     # License
     LICENSE_KEY: Optional[str] = None
-    
-    class Config:
-        env_file = ".env"
-        case_sensitive = True
 
 
 settings = Settings()
