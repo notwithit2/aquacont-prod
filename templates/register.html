@@ -210,6 +210,9 @@ async function verifyEmailCode() {
             localStorage.setItem('emailVerified', 'true');
             localStorage.setItem('userEmail', registrationData.email);
             
+            // Auto-login the user for 2FA setup
+            await autoLoginAfterVerification();
+            
             // Move to 2FA optional step
             document.getElementById('step-verify-email').style.display = 'none';
             document.getElementById('step-2fa-optional').style.display = 'block';
@@ -220,6 +223,29 @@ async function verifyEmailCode() {
     } catch (error) {
         console.error('Verification error:', error);
         app.showNotification('Error verifying email', 'error');
+    }
+}
+
+async function autoLoginAfterVerification() {
+    try {
+        // Login with the credentials from registration
+        const formData = new FormData();
+        formData.append('username', registrationData.username);
+        formData.append('password', registrationData.password);
+        
+        const response = await fetch('/api/v1/auth/token', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            // Store the auth token for 2FA setup
+            localStorage.setItem('authToken', data.access_token);
+            registrationData.token = data.access_token;
+        }
+    } catch (error) {
+        console.error('Auto-login error:', error);
     }
 }
 
@@ -244,10 +270,14 @@ async function resendEmailCode() {
 
 async function setup2FA() {
     try {
-        // In production, this would use the auth token from registration
+        const token = localStorage.getItem('authToken');
+        
         const response = await fetch('/api/v1/auth/2fa/enable', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' }
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            }
         });
         
         if (response.ok) {
@@ -281,9 +311,14 @@ async function verify2FACode() {
     }
     
     try {
+        const authToken = localStorage.getItem('authToken');
+        
         const response = await fetch('/api/v1/auth/2fa/verify-and-enable', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${authToken}`
+            },
             body: JSON.stringify({ token: code })
         });
         
