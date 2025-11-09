@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 4rem auto;">
+    <div class="card">
+        <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; text-align: center;">Create Account</h1>
+        <p style="color: var(--text-secondary); text-align: center; margin-bottom: 2rem;">Join AquaCont to manage your aquarium</p>
+        
+        <!-- Step 1: Account Details -->
+        <div id="step-account" style="display: block;">
+            <form onsubmit="submitRegistration(event)">
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Username</label>
+                    <input 
+                        type="text" 
+                        id="reg-username"
+                        required
+                        style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);"
+                    >
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="reg-email"
+                        required
+                        style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);"
+                    >
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Password</label>
+                    <input 
+                        type="password" 
+                        id="reg-password"
+                        required
+                        minlength="8"
+                        style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);"
+                    >
+                    <p style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem;">Minimum 8 characters</p>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+            </form>
+            
+            <p style="text-align: center; margin-top: 1.5rem; color: var(--text-secondary);">
+                Already have an account? <a href="/login" style="color: var(--fiji-blue); text-decoration: none;">Sign in</a>
+            </p>
+        </div>
+        
+        <!-- Step 2: Email Verification -->
+        <div id="step-verify-email" style="display: none;">
+            <div class="alert alert-info mb-4">
+                <span>📧</span>
+                <p>We've sent a verification code to <strong id="verify-email-display"></strong></p>
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Verification Code</label>
+                <input 
+                    type="text" 
+                    id="email-verify-code"
+                    placeholder="000000"
+                    maxlength="6"
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary); text-align: center; font-size: 1.5rem; letter-spacing: 0.5rem;"
+                >
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem;" onclick="verifyEmailCode()">Verify Email</button>
+            <button class="btn btn-secondary" style="width: 100%;" onclick="resendEmailCode()">Resend Code</button>
+        </div>
+        
+        <!-- Step 3: Optional 2FA Setup -->
+        <div id="step-2fa-optional" style="display: none;">
+            <h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem;">Secure Your Account</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Would you like to enable two-factor authentication for extra security?</p>
+            
+            <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
+                <p style="font-size: 0.875rem; margin-bottom: 0.5rem;">✓ Adds an extra layer of protection</p>
+                <p style="font-size: 0.875rem; margin-bottom: 0.5rem;">✓ Prevents unauthorized access</p>
+                <p style="font-size: 0.875rem;">✓ Can be enabled later in Settings</p>
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem;" onclick="setup2FA()">Enable 2FA</button>
+            <button class="btn btn-secondary" style="width: 100%;" onclick="skipTo2FA()">Skip for Now</button>
+        </div>
+        
+        <!-- Step 4: 2FA Setup -->
+        <div id="step-2fa-setup" style="display: none;">
+            <h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem;">Set Up 2FA</h2>
+            
+            <div id="qr-step">
+                <p style="margin-bottom: 1rem;">Scan this QR code with your authenticator app:</p>
+                <div style="text-align: center; margin: 1.5rem 0;">
+                    <img id="reg-qr-code" src="" alt="QR Code" style="max-width: 250px; border: 1px solid var(--border-color); border-radius: 0.5rem;">
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="showVerify2FA()">Next</button>
+            </div>
+            
+            <div id="verify-2fa-step" style="display: none;">
+                <p style="margin-bottom: 1rem;">Enter the 6-digit code from your authenticator app:</p>
+                <input 
+                    type="text" 
+                    id="reg-2fa-code"
+                    placeholder="000000"
+                    maxlength="6"
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary); text-align: center; font-size: 1.5rem; letter-spacing: 0.5rem; margin-bottom: 1rem;"
+                >
+                <button class="btn btn-primary" style="width: 100%;" onclick="verify2FACode()">Verify & Complete</button>
+            </div>
+        </div>
+        
+        <!-- Step 5: Success -->
+        <div id="step-success" style="display: none; text-align: center;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">✓</div>
+            <h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem;">Account Created!</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Your account is ready to use</p>
+            
+            <div id="backup-codes-display" style="display: none; margin-bottom: 2rem;">
+                <h3 style="font-weight: 600; margin-bottom: 1rem;">Save Your Backup Codes</h3>
+                <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 0.5rem; text-align: left;" id="backup-codes-list"></div>
+                <p style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.5rem;">Save these codes in a safe place!</p>
+            </div>
+            
+            <a href="/login" class="btn btn-primary" style="display: inline-block;">Go to Login</a>
+        </div>
+    </div>
+</div>
+
+<script>
+let registrationData = {};
+let reg2FAData = null;
+
+async function submitRegistration(event) {
+    event.preventDefault();
+    
+    const username = document.getElementById('reg-username').value;
+    const email = document.getElementById('reg-email').value;
+    const password = document.getElementById('reg-password').value;
+    
+    try {
+        const response = await fetch('/api/v1/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, email, password })
+        });
+        
+        if (response.ok) {
+            registrationData = { username, email };
+            
+            // Send verification code
+            await fetch('/api/v1/auth/send-verification', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            
+            // Move to email verification
+            document.getElementById('step-account').style.display = 'none';
+            document.getElementById('step-verify-email').style.display = 'block';
+            document.getElementById('verify-email-display').textContent = email;
+            
+            app.showNotification('Account created! Please verify your email.', 'success');
+        } else {
+            const error = await response.json();
+            app.showNotification(error.detail || 'Registration failed', 'error');
+        }
+    } catch (error) {
+        app.showNotification('Error creating account', 'error');
+    }
+}
+
+async function verifyEmailCode() {
+    const code = document.getElementById('email-verify-code').value;
+    
+    if (!code || code.length !== 6) {
+        app.showNotification('Please enter a 6-digit code', 'error');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/v1/auth/verify-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: registrationData.email, code })
+        });
+        
+        if (response.ok) {
+            app.showNotification('Email verified!', 'success');
+            
+            // Move to 2FA optional step
+            document.getElementById('step-verify-email').style.display = 'none';
+            document.getElementById('step-2fa-optional').style.display = 'block';
+        } else {
+            app.showNotification('Invalid code', 'error');
+        }
+    } catch (error) {
+        app.showNotification('Error verifying email', 'error');
+    }
+}
+
+async function resendEmailCode() {
+    try {
+        await fetch('/api/v1/auth/send-verification', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: registrationData.email })
+        });
+        app.showNotification('New code sent!', 'success');
+    } catch (error) {
+        app.showNotification('Error resending code', 'error');
+    }
+}
+
+async function setup2FA() {
+    try {
+        // In production, this would use the auth token from registration
+        const response = await fetch('/api/v1/auth/2fa/enable', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        
+        if (response.ok) {
+            reg2FAData = await response.json();
+            document.getElementById('reg-qr-code').src = reg2FAData.qr_code;
+            
+            document.getElementById('step-2fa-optional').style.display = 'none';
+            document.getElementById('step-2fa-setup').style.display = 'block';
+        }
+    } catch (error) {
+        app.showNotification('Error setting up 2FA', 'error');
+    }
+}
+
+function skip2FA() {
+    document.getElementById('step-2fa-optional').style.display = 'none';
+    document.getElementById('step-success').style.display = 'block';
+}
+
+function showVerify2FA() {
+    document.getElementById('qr-step').style.display = 'none';
+    document.getElementById('verify-2fa-step').style.display = 'block';
+}
+
+async function verify2FACode() {
+    const code = document.getElementById('reg-2fa-code').value;
+    
+    if (!code || code.length !== 6) {
+        app.showNotification('Please enter a 6-digit code', 'error');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/v1/auth/2fa/verify-and-enable', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: code })
+        });
+        
+        if (response.ok) {
+            app.showNotification('2FA enabled!', 'success');
+            
+            // Show backup codes
+            const codesDiv = document.getElementById('backup-codes-list');
+            codesDiv.innerHTML = reg2FAData.backup_codes.map(code => 
+                `<div style="padding: 0.25rem; font-family: monospace;">${code}</div>`
+            ).join('');
+            
+            document.getElementById('backup-codes-display').style.display = 'block';
+            document.getElementById('step-2fa-setup').style.display = 'none';
+            document.getElementById('step-success').style.display = 'block';
+        } else {
+            app.showNotification('Invalid code', 'error');
+        }
+    } catch (error) {
+        app.showNotification('Error verifying 2FA', 'error');
+    }
+}
+</script>
+{% endblock %}

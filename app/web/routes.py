@@ -35,3 +35,15 @@ async def alerts_page(request: Request):
 async def settings_page(request: Request):
     """Settings page"""
     return templates.TemplateResponse("settings.html", {"request": request})
+
+
+@router.get("/register", response_class=HTMLResponse)
+async def register_page(request: Request):
+    """Registration page"""
+    return templates.TemplateResponse("register.html", {"request": request})
+
+
+@router.get("/login", response_class=HTMLResponse)
+async def login_page(request: Request):
+    """Login page"""
+    return templates.TemplateResponse("register.html", {"request": request})  # TODO: Create login.html

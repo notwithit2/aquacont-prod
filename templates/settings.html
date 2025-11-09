@@ -72,39 +72,10 @@
 <!-- Security Settings -->
 <div id="settings-security" class="settings-tab" style="display: none;">
     <div class="grid grid-cols-2 gap-4">
-        <!-- Email Verification -->
+        <!-- Email Management -->
         <div class="card">
-            <h2 class="card-title mb-4">📧 Email Verification</h2>
+            <h2 class="card-title mb-4">📧 Email Address</h2>
             
-            <!-- Step 1: Email Setup -->
-            <div id="email-setup" style="display: none;">
-                <p style="margin-bottom: 1rem; color: var(--text-secondary);">Verify your email address to enable notifications and account recovery.</p>
-                <input 
-                    type="email" 
-                    id="email-input"
-                    placeholder="Enter your email address"
-                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary); margin-bottom: 1rem;"
-                >
-                <button class="btn btn-primary" style="width: 100%;" onclick="sendVerificationCode()">Send Verification Code</button>
-            </div>
-            
-            <!-- Step 2: Verify Code -->
-            <div id="email-verification-form" style="display: none;">
-                <p style="margin-bottom: 1rem; color: var(--text-secondary);">Enter the 6-digit code sent to <strong id="email-display"></strong></p>
-                <input 
-                    type="text" 
-                    id="verification-code-input"
-                    placeholder="000000"
-                    maxlength="6"
-                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary); text-align: center; font-size: 1.5rem; letter-spacing: 0.5rem; margin-bottom: 1rem;"
-                >
-                <div class="flex gap-2">
-                    <button class="btn btn-primary" style="flex: 1;" onclick="verifyEmail()">Verify</button>
-                    <button class="btn btn-secondary" onclick="resendCode()">Resend Code</button>
-                </div>
-            </div>
-            
-            <!-- Step 3: Verified -->
             <div id="email-verified" style="display: none;">
                 <div class="alert alert-success mb-2">
                     <span>✓</span>
@@ -113,7 +84,34 @@
                         <p style="font-size: 0.875rem;" id="verified-email-display"></p>
                     </div>
                 </div>
-                <button class="btn btn-secondary" onclick="changeEmail()">Change Email</button>
+                <button class="btn btn-secondary" onclick="changeEmail()">Change Email Address</button>
+            </div>
+            
+            <!-- Change Email Flow -->
+            <div id="email-change-form" style="display: none;">
+                <p style="margin-bottom: 1rem; color: var(--text-secondary);">Enter your new email address:</p>
+                <input 
+                    type="email" 
+                    id="new-email-input"
+                    placeholder="new-email@example.com"
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary); margin-bottom: 1rem;"
+                >
+                <div class="flex gap-2">
+                    <button class="btn btn-primary" style="flex: 1;" onclick="sendChangeEmailCode()">Send Verification Code</button>
+                    <button class="btn btn-secondary" onclick="cancelChangeEmail()">Cancel</button>
+                </div>
+            </div>
+            
+            <div id="email-verify-new" style="display: none;">
+                <p style="margin-bottom: 1rem; color: var(--text-secondary);">Enter the code sent to <strong id="new-email-display"></strong></p>
+                <input 
+                    type="text" 
+                    id="new-email-code"
+                    placeholder="000000"
+                    maxlength="6"
+                    style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary); text-align: center; font-size: 1.5rem; letter-spacing: 0.5rem; margin-bottom: 1rem;"
+                >
+                <button class="btn btn-primary" style="width: 100%;" onclick="verifyNewEmail()">Verify & Update</button>
             </div>
             
             <div id="email-loading">
