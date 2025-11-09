@@ -12,6 +12,7 @@ from app.core.config import settings
 from app.core.database import init_db
 from app.core.scheduler import scheduler_service
 from app.api.routes import router as api_router
+from app.api.auth_routes import router as auth_router
 
 # Configure logging
 logging.basicConfig(
@@ -62,6 +63,7 @@ app.add_middleware(
 
 # Include API routes
 app.include_router(api_router, prefix="/api/v1", tags=["api"])
+app.include_router(auth_router, prefix="/api/v1/auth", tags=["authentication"])
 
 
 @app.get("/")
