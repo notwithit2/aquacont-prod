@@ -19,6 +19,15 @@ class User(Base):
     is_admin = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     
+    # Email verification
+    email_verified = Column(Boolean, default=False)
+    email_verified_at = Column(DateTime, nullable=True)
+    
+    # Two-Factor Authentication
+    twofa_enabled = Column(Boolean, default=False)
+    twofa_secret = Column(String(32), nullable=True)
+    backup_codes = Column(Text, nullable=True)  # JSON string of backup codes
+    
     # Relationships
     aquariums = relationship("Aquarium", back_populates="owner")
 

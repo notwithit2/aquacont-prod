@@ -13,6 +13,7 @@ from app.core.database import init_db
 from app.core.scheduler import scheduler_service
 from app.api.routes import router as api_router
 from app.api.auth_routes import router as auth_router
+from app.api.auth_enhanced import router as auth_enhanced_router
 from app.web.routes import router as web_router
 
 # Configure logging
@@ -68,6 +69,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 # Include API routes
 app.include_router(api_router, prefix="/api/v1", tags=["api"])
 app.include_router(auth_router, prefix="/api/v1/auth", tags=["authentication"])
+app.include_router(auth_enhanced_router, prefix="/api/v1/auth", tags=["authentication-enhanced"])
 
 # Include web routes (must be last to not override API routes)
 app.include_router(web_router, tags=["web"])
