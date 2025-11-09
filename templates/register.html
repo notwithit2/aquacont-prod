@@ -89,7 +89,7 @@
             </div>
             
             <button class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem;" onclick="setup2FA()">Enable 2FA</button>
-            <button class="btn btn-secondary" style="width: 100%;" onclick="skipTo2FA()">Skip for Now</button>
+            <button class="btn btn-secondary" style="width: 100%;" onclick="skip2FA()">Skip for Now</button>
         </div>
         
         <!-- Step 4: 2FA Setup -->
@@ -129,7 +129,7 @@
                 <p style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.5rem;">Save these codes in a safe place!</p>
             </div>
             
-            <a href="/login" class="btn btn-primary" style="display: inline-block; text-decoration: none;">Go to Login</a>
+            <a href="/dashboard" class="btn btn-primary" style="display: inline-block; text-decoration: none;">Go to Dashboard</a>
         </div>
     </div>
 </div>
@@ -293,8 +293,11 @@ async function setup2FA() {
 }
 
 function skip2FA() {
-    document.getElementById('step-2fa-optional').style.display = 'none';
-    document.getElementById('step-success').style.display = 'block';
+    // User is already logged in, redirect to dashboard
+    app.showNotification('Registration complete! Redirecting...', 'success');
+    setTimeout(() => {
+        window.location.href = '/dashboard';
+    }, 1000);
 }
 
 function showVerify2FA() {
