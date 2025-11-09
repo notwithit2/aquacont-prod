@@ -97,9 +97,9 @@
 - [ ] Add account recovery/password reset via email
 - [ ] Implement session management and token refresh
 - [ ] Add rate limiting for authentication endpoints
-- [ ] Create user account management UI
+- [x] Create user account management UI
 
-**Progress**: 6/10 tasks complete (60%)
+**Progress**: 7/10 tasks complete (70%)
 
 ### Backend Testing
 - [x] Unit tests for GPIO control module (Phase 1)
