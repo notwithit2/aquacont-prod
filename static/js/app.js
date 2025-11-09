@@ -5,6 +5,7 @@ class AquaContApp {
         this.apiBase = '/api/v1';
         this.refreshInterval = 30000; // 30 seconds
         this.theme = localStorage.getItem('theme') || 'light';
+        this.temperatureUnit = localStorage.getItem('temperatureUnit') || 'celsius';
         this.init();
     }
 
@@ -28,6 +29,31 @@ class AquaContApp {
         this.theme = this.theme === 'light' ? 'dark' : 'light';
         localStorage.setItem('theme', this.theme);
         this.applyTheme();
+    }
+
+    // Temperature Unit Management
+    setTemperatureUnit(unit) {
+        this.temperatureUnit = unit;
+        localStorage.setItem('temperatureUnit', unit);
+        // Trigger a refresh to update all temperature displays
+        if (window.location.pathname === '/' || window.location.pathname === '/equipment') {
+            this.loadDashboard();
+        }
+    }
+
+    getTemperatureUnit() {
+        return this.temperatureUnit;
+    }
+
+    convertTemperature(celsius) {
+        if (this.temperatureUnit === 'fahrenheit') {
+            return (celsius * 9/5) + 32;
+        }
+        return celsius;
+    }
+
+    getTemperatureSymbol() {
+        return this.temperatureUnit === 'fahrenheit' ? '°F' : '°C';
     }
 
     // Event Listeners
@@ -87,7 +113,13 @@ class AquaContApp {
     async loadSensorData() {
         const data = await this.fetchAPI('/sensors/current');
         if (data) {
-            this.updateSensorDisplay('temperature', data.temperature, '°C', this.getSensorStatus(data.temperature, 22, 28));
+            // Convert temperature based on user preference
+            const tempValue = this.convertTemperature(data.temperature);
+            const tempUnit = this.getTemperatureSymbol();
+            const tempMin = this.convertTemperature(22);
+            const tempMax = this.convertTemperature(28);
+            
+            this.updateSensorDisplay('temperature', tempValue, tempUnit, this.getSensorStatus(data.temperature, 22, 28));
             this.updateSensorDisplay('ph', data.ph, 'pH', this.getSensorStatus(data.ph, 6.5, 8.0));
             this.updateSensorDisplay('oxygen', data.oxygen, 'mg/L', this.getSensorStatus(data.oxygen, 6, 12));
             this.updateSensorDisplay('orp', data.orp, 'mV', this.getSensorStatus(data.orp, 300, 400));

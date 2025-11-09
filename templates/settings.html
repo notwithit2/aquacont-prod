@@ -41,10 +41,17 @@
         
         <div style="margin-bottom: 1.5rem;">
             <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Temperature Unit</label>
-            <select style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);">
+            <select 
+                id="temperature-unit-select"
+                style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 0.5rem; background: var(--bg-primary); color: var(--text-primary);"
+                onchange="updateTemperatureUnit(this.value)"
+            >
                 <option value="celsius">Celsius (°C)</option>
                 <option value="fahrenheit">Fahrenheit (°F)</option>
             </select>
+            <p style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem;">
+                Changes apply immediately across all pages
+            </p>
         </div>
         
         <div style="margin-bottom: 1.5rem;">
@@ -54,7 +61,10 @@
             </label>
         </div>
         
-        <button class="btn btn-primary">Save Changes</button>
+        <div class="alert alert-info mt-2">
+            <span>ℹ️</span>
+            <p>Temperature unit changes are saved automatically and apply immediately.</p>
+        </div>
     </div>
 </div>
 
@@ -182,5 +192,18 @@ function showTab(tab) {
     document.getElementById(`settings-${tab}`).style.display = 'block';
     document.getElementById(`tab-${tab}`).className = 'btn btn-sm btn-primary';
 }
+
+function updateTemperatureUnit(unit) {
+    app.setTemperatureUnit(unit);
+    app.showNotification(`Temperature unit changed to ${unit === 'celsius' ? 'Celsius' : 'Fahrenheit'}`, 'success');
+}
+
+// Load current temperature unit on page load
+document.addEventListener('DOMContentLoaded', () => {
+    const select = document.getElementById('temperature-unit-select');
+    if (select && app) {
+        select.value = app.getTemperatureUnit();
+    }
+});
 </script>
 {% endblock %}
