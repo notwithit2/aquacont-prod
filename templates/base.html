@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AquaCont{% endblock %} - Aquarium Control System</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/styles.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">
+                    <span class="logo-icon">🐠</span>
+                    <span>AquaCont</span>
+                </a>
+                
+                <nav class="nav">
+                    <a href="/" class="nav-link {% if request.url.path == '/' %}active{% endif %}">Dashboard</a>
+                    <a href="/equipment" class="nav-link {% if '/equipment' in request.url.path %}active{% endif %}">Equipment</a>
+                    <a href="/schedules" class="nav-link {% if '/schedules' in request.url.path %}active{% endif %}">Schedules</a>
+                    <a href="/alerts" class="nav-link {% if '/alerts' in request.url.path %}active{% endif %}">Alerts</a>
+                    <a href="/settings" class="nav-link {% if '/settings' in request.url.path %}active{% endif %}">Settings</a>
+                    
+                    <button id="theme-toggle" class="theme-toggle" title="Toggle theme">
+                        <span id="theme-icon">🌙</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 AquaCont. Modern Aquarium Control System.</p>
+            <p class="mt-1">
+                <span class="status-dot online"></span>
+                <span class="text-sm">System Online</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Loading Indicator -->
+    <div id="loading" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+        <div class="loading" style="width: 3rem; height: 3rem; border-width: 4px;"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', path='/js/app.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+    <div>
+        <h1 style="font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem;">Dashboard</h1>
+        <p style="color: var(--text-secondary);" id="last-update">Last updated: --:--:--</p>
+    </div>
+    <button id="refresh-btn" class="btn btn-primary">
+        <span>🔄</span>
+        <span>Refresh</span>
+    </button>
+</div>
+
+<!-- Sensor Readings -->
+<section class="mb-4">
+    <h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem;">Sensor Readings</h2>
+    
+    <div class="grid grid-cols-4">
+        <!-- Temperature -->
+        <div class="sensor-card">
+            <div class="sensor-label">Temperature</div>
+            <div class="sensor-value">
+                <span id="temperature-value">--.-</span>
+                <span class="sensor-unit">°C</span>
+            </div>
+            <span id="temperature-status" class="sensor-status normal">Normal</span>
+        </div>
+
+        <!-- pH -->
+        <div class="sensor-card">
+            <div class="sensor-label">pH Level</div>
+            <div class="sensor-value">
+                <span id="ph-value">--.-</span>
+                <span class="sensor-unit">pH</span>
+            </div>
+            <span id="ph-status" class="sensor-status normal">Normal</span>
+        </div>
+
+        <!-- Oxygen -->
+        <div class="sensor-card">
+            <div class="sensor-label">Dissolved Oxygen</div>
+            <div class="sensor-value">
+                <span id="oxygen-value">--.-</span>
+                <span class="sensor-unit">mg/L</span>
+            </div>
+            <span id="oxygen-status" class="sensor-status normal">Normal</span>
+        </div>
+
+        <!-- ORP -->
+        <div class="sensor-card">
+            <div class="sensor-label">ORP</div>
+            <div class="sensor-value">
+                <span id="orp-value">---</span>
+                <span class="sensor-unit">mV</span>
+            </div>
+            <span id="orp-status" class="sensor-status normal">Normal</span>
+        </div>
+
+        <!-- Water Level -->
+        <div class="sensor-card">
+            <div class="sensor-label">Water Level</div>
+            <div class="sensor-value">
+                <span id="water_level-value">--</span>
+                <span class="sensor-unit">%</span>
+            </div>
+            <span id="water_level-status" class="sensor-status normal">Normal</span>
+        </div>
+    </div>
+</section>
+
+<!-- Equipment & Alerts -->
+<div class="grid grid-cols-2">
+    <!-- Equipment Status -->
+    <section>
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Equipment Status</h2>
+                    <p class="card-subtitle">Control your aquarium equipment</p>
+                </div>
+                <a href="/equipment" class="btn btn-sm btn-secondary">View All</a>
+            </div>
+            <div id="equipment-list" class="grid gap-2">
+                <p style="color: var(--text-secondary);">Loading equipment...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent Alerts -->
+    <section>
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Recent Alerts</h2>
+                    <p class="card-subtitle">System notifications and warnings</p>
+                </div>
+                <a href="/alerts" class="btn btn-sm btn-secondary">View All</a>
+            </div>
+            <div id="alerts-list">
+                <p style="color: var(--text-secondary);">Loading alerts...</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Quick Stats -->
+<section class="mt-4">
+    <div class="grid grid-cols-4">
+        <div class="card text-center">
+            <div class="sensor-label">System Uptime</div>
+            <div class="sensor-value" style="font-size: 1.5rem;">
+                <span>24h 15m</span>
+            </div>
+        </div>
+
+        <div class="card text-center">
+            <div class="sensor-label">Data Points</div>
+            <div class="sensor-value" style="font-size: 1.5rem;">
+                <span>1,234</span>
+            </div>
+        </div>
+
+        <div class="card text-center">
+            <div class="sensor-label">Active Schedules</div>
+            <div class="sensor-value" style="font-size: 1.5rem;">
+                <span>5</span>
+            </div>
+        </div>
+
+        <div class="card text-center">
+            <div class="sensor-label">System Health</div>
+            <div class="sensor-value" style="font-size: 1.5rem;">
+                <span style="color: var(--success);">Excellent</span>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

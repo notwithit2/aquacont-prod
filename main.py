@@ -13,6 +13,7 @@ from app.core.database import init_db
 from app.core.scheduler import scheduler_service
 from app.api.routes import router as api_router
 from app.api.auth_routes import router as auth_router
+from app.web.routes import router as web_router
 
 # Configure logging
 logging.basicConfig(
@@ -61,18 +62,26 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Mount static files first (before routes)
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
 # Include API routes
 app.include_router(api_router, prefix="/api/v1", tags=["api"])
 app.include_router(auth_router, prefix="/api/v1/auth", tags=["authentication"])
 
+# Include web routes (must be last to not override API routes)
+app.include_router(web_router, tags=["web"])
 
-@app.get("/")
-async def root():
-    """Root endpoint"""
+
+@app.get("/api")
+async def api_root():
+    """API root endpoint"""
     return {
         "name": settings.APP_NAME,
         "version": settings.APP_VERSION,
-        "status": "running"
+        "status": "running",
+        "docs": "/docs",
+        "redoc": "/redoc"
     }
 
 
