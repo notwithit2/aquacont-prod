@@ -7,12 +7,11 @@ client = TestClient(app)
 
 
 def test_root_endpoint():
-    """Test root endpoint"""
+    """Test root endpoint (now returns HTML dashboard)"""
     response = client.get("/")
     assert response.status_code == 200
-    data = response.json()
-    assert "name" in data
-    assert "version" in data
+    assert "text/html" in response.headers["content-type"]
+    assert b"AquaCont" in response.content
 
 
 def test_health_check():
