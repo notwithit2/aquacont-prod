@@ -78,8 +78,23 @@
 - Uvicorn as ASGI server
 - Database migrations with Alembic
 
+## Phase 2 Additions
+
+### Service Layer (New in Phase 2)
+- **sensor_service.py** - Sensor data collection, storage, and statistics
+- **equipment_service.py** - Equipment control and state management
+- **alert_service.py** - Alert generation and threshold monitoring
+- **schedule_service.py** - Automated scheduling with APScheduler integration
+
+### Enhanced API Layer
+- Complete CRUD operations for all entities
+- Pydantic models for request/response validation
+- Integrated with service layer for business logic
+- Comprehensive error handling
+
 ## Notes
 - Hardware-specific modules (RPi.GPIO, etc.) are commented out in requirements.txt for development
 - Uncomment hardware modules when deploying to Raspberry Pi
 - All modules are production-ready and actively maintained
 - No duplicate functionality across modules
+- Service layer provides clean separation between API and business logic

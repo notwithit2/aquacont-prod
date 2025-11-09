@@ -37,7 +37,7 @@ python -c "from app.core.database import init_db; init_db(); print('✓ Database
 python main.py
 ```
 
-The application will start on `http://localhost:8000`
+The application will start on `http://localhost:5000`
 
 ### Production Mode
 ```bash
@@ -61,21 +61,21 @@ pytest tests/test_hardware.py -v
 
 Once running, access:
 
-- **Root**: http://localhost:8000/
-- **Health Check**: http://localhost:8000/health
-- **API Docs**: http://localhost:8000/docs
-- **Alternative Docs**: http://localhost:8000/redoc
+- **Root**: http://localhost:5000/
+- **Health Check**: http://localhost:5000/health
+- **API Docs**: http://localhost:5000/docs
+- **Alternative Docs**: http://localhost:5000/redoc
 
 ### Example API Calls
 
 **Get Current Sensor Data:**
 ```bash
-curl http://localhost:8000/api/v1/sensors/current
+curl http://localhost:5000/api/v1/sensors/current
 ```
 
 **Get Equipment List:**
 ```bash
-curl http://localhost:8000/api/v1/equipment
+curl http://localhost:5000/api/v1/equipment
 ```
 
 ## Configuration
@@ -125,7 +125,7 @@ python main.py
 ```
 
 ### 4. Check API Docs
-Visit http://localhost:8000/docs
+Visit http://localhost:5000/docs
 
 ### 5. Commit Changes
 ```bash
@@ -170,11 +170,11 @@ python -c "from app.core.database import init_db; init_db()"
 Change port in `main.py` or kill existing process:
 ```bash
 # Windows
-netstat -ano | findstr :8000
+netstat -ano | findstr :5000
 taskkill /F /PID <PID>
 
 # Linux/macOS
-lsof -ti:8000 | xargs kill -9
+lsof -ti:5000 | xargs kill -9
 ```
 
 ## Next Steps

@@ -51,7 +51,7 @@ gunicorn -w 4 -k uvicorn.workers.UvicornWorker main:app
 
 ### 6. Access Dashboard
 
-Open your browser to `http://localhost:8000`
+Open your browser to `http://localhost:5000`
 
 ## Project Structure
 
@@ -82,8 +82,8 @@ For Raspberry Pi deployment:
 ## API Documentation
 
 Once running, visit:
-- API docs: `http://localhost:8000/docs`
-- Alternative docs: `http://localhost:8000/redoc`
+- API docs: `http://localhost:5000/docs`
+- Alternative docs: `http://localhost:5000/redoc`
 
 ## Testing
 
